@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audioknihovna — vyber si příběh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D6;
+    --card: #F8F3E7;
+    --ink: #2B2420;
+    --ink-soft: #6B6155;
+    --rule: #CBBFA3;
+    --teal: #3F6B62;
+    --teal-deep: #2C4C46;
+    --rust: #9C4B3B;
+    --gold: #B08D57;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(43,36,32,0.045) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    max-width:1180px;
+    margin:0 auto;
+    padding:52px 28px 28px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal-deep);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:2px;
+    background:var(--rust);
+    display:inline-block;
+  }
+  h1{
+    font-family:'Newsreader', serif;
+    font-weight:500;
+    font-style:italic;
+    font-size:clamp(34px, 5vw, 54px);
+    line-height:1.05;
+    margin:0 0 12px;
+    color:var(--ink);
+  }
+  header p.sub{
+    max-width:560px;
+    color:var(--ink-soft);
+    font-size:15.5px;
+    line-height:1.6;
+    margin:0;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 28px 18px;
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    z-index:10;
+    padding-top:14px;
+    box-shadow:0 8px 12px -8px rgba(43,36,32,0.12);
+  }
+  .search-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .search-box{
+    flex:1;
+    min-width:220px;
+    position:relative;
+  }
+  .search-box input{
+    width:100%;
+    padding:12px 16px 12px 38px;
+    border:1px solid var(--rule);
+    border-radius:8px;
+    background:var(--card);
+    font-family:'Work Sans', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    outline:none;
+  }
+  .search-box input:focus{ border-color:var(--teal); box-shadow:0 0 0 3px rgba(63,107,98,0.14); }
+  .search-box svg{
+    position:absolute; left:13px; top:50%; transform:translateY(-50%);
+    width:15px; height:15px; stroke:var(--ink-soft);
+  }
+  select#sort{
+    padding:12px 34px 12px 14px;
+    border:1px solid var(--rule);
+    border-radius:8px;
+    background:var(--card);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink);
+    outline:none;
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6155'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+  }
+  .pills{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:6px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .pills::-webkit-scrollbar{ display:none; }
+  .pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:5px 10px;
+    border-radius:100px;
+    border:1px solid var(--rule);
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+    transition:all .15s ease;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .pill:hover{ border-color:var(--teal); color:var(--teal-deep); }
+  .pill.active{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  .pill .count{ opacity:.65; margin-left:5px; }
+
+  .result-line{
+    max-width:1180px;
+    margin:0 auto;
+    padding:16px 28px 4px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:.02em;
+  }
+
+  /* ---------- Grid ---------- */
+  .grid{
+    max-width:1180px;
+    margin:0 auto;
+    padding:34px 28px 90px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    row-gap:44px;
+    column-gap:20px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:3px 3px 10px 10px;
+    padding:22px 20px 20px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+    box-shadow:0 1px 0 rgba(43,36,32,0.04);
+  }
+  /* punch holes like a catalog card */
+  .card::before, .card::after{
+    content:"";
+    position:absolute;
+    top:11px;
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--paper);
+    border:1px solid var(--rule);
+  }
+  .card::before{ left:16px; }
+  .card::after{ right:16px; }
+
+  .genre-tab{
+    position:absolute;
+    top:0; left:24px;
+    transform:translateY(-100%);
+    padding:6px 11px 5px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#fff;
+    border-radius:6px 6px 0 0;
+  }
+
+  .stamp{
+    position:absolute;
+    top:16px; right:14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:15px;
+    color:var(--rust);
+    border:1.5px solid var(--rust);
+    border-radius:50%;
+    width:52px; height:52px;
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(7deg);
+    opacity:.9;
+    line-height:1.1;
+    text-align:center;
+  }
+  .stamp span{ display:block; font-size:8px; letter-spacing:.05em; font-weight:500; }
+
+  .card h3{
+    font-family:'Newsreader', serif;
+    font-weight:600;
+    font-size:16.5px;
+    line-height:1.35;
+    margin:0;
+    color:var(--ink);
+  }
+  .cover-row{
+    display:flex;
+    gap:12px;
+    margin-top:2px;
+    margin-right:56px;
+  }
+  .cover{
+    flex:0 0 52px;
+    width:52px;
+    height:76px;
+    border-radius:3px;
+    overflow:hidden;
+    box-shadow:0 2px 6px rgba(43,36,32,0.18);
+    border:1px solid rgba(43,36,32,0.12);
+  }
+  .cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .cover-text{ flex:1; min-width:0; padding-top:2px; }
+  .card .author{
+    font-size:12px;
+    color:var(--teal-deep);
+    font-weight:500;
+    margin-top:4px;
+  }
+  .isbn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    opacity:.8;
+  }
+  .duration{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--ink-soft);
+    font-weight:400;
+  }
+  .card p.desc{
+    font-size:13.5px;
+    line-height:1.7;
+    color:var(--ink-soft);
+    margin:14px 0 16px;
+    flex:1;
+  }
+  .tags{
+    display:flex; flex-wrap:wrap; gap:6px;
+    padding-top:12px;
+    border-top:1px dashed var(--rule);
+  }
+  .db-link{
+    display:inline-block;
+    margin-top:14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--teal-deep);
+    text-decoration:none;
+    border-bottom:1px solid var(--teal-deep);
+    width:fit-content;
+    padding-bottom:1px;
+  }
+  .db-link:active{ opacity:.6; }
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:3px 8px;
+    border-radius:100px;
+    color:var(--ink);
+    background:rgba(43,36,32,0.06);
+  }
+
+  .empty{
+    max-width:1180px; margin:0 auto; padding:60px 28px; text-align:center;
+    color:var(--ink-soft); font-family:'Newsreader', serif; font-style:italic; font-size:19px;
+  }
+
+  footer{
+    max-width:1180px; margin:0 auto; padding:10px 28px 60px;
+    font-size:12px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width:480px){
+    header{padding:36px 18px 18px;}
+    .controls, .grid, .result-line, footer{padding-left:18px; padding-right:18px;}
+    .pill{ font-size:10.5px; padding:4.5px 9px; }
+    .search-row{ gap:8px; margin-bottom:10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Domácí audioknihovna · 83 svazků</div>
+  <h1>Co si dnes pustíš?</h1>
+  <p class="sub">Hledej podle názvu, filtruj podle žánru, seřaď podle hodnocení.</p>
+</header>
+
+<div class="controls">
+  <div class="search-row">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Hledat podle názvu nebo autora…">
+    </div>
+    <select id="sort">
+      <option value="rating-desc">Nejlépe hodnocené</option>
+      <option value="rating-asc">Nejhůře hodnocené</option>
+      <option value="title-asc">Název A–Z</option>
+      <option value="author-asc">Autor A–Z</option>
+      <option value="random">Náhodně</option>
+    </select>
+  </div>
+  <div class="pills" id="genrePills"></div>
+</div>
+
+<div class="result-line" id="resultLine"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="emptyState" style="display:none;">Žádná kniha neodpovídá filtru — zkus jiný žánr nebo hledaný výraz.</div>
+
+<footer>
+  Hodnocení dle Databáze knih / ČBDB.cz (kde bylo dostupné), u zbylých titulů jde o odhad podle žánru a přijetí. Popisky vlastními slovy.
+</footer>
+
+<script>
+const GENRE_COLORS = {
+  "Humor": "#B08D57",
+  "Cestopisy": "#3F6B62",
+  "Sci-fi & Fantasy": "#5B4A8A",
+  "Krimi & Thriller": "#9C4B3B",
+  "Severská literatura": "#3E6C8E",
+  "Literatura faktu": "#6E6650",
+  "Seberozvoj": "#7A8B4A",
+  "Beletrie": "#8A5A6B",
+  "Klasika": "#4A4038",
+  "Paměti a životopisy": "#A66B3F"
+};
+
+const books = [
+{title:"Stopařův průvodce galaxií 2", author:"Douglas Adams", genres:["Sci-fi & Fantasy","Humor"], rating:91, desc:"Pokračování kultovní vesmírné groteskní ságy o Arthuru Dentovi a jeho nedobrovolných cestách napříč absurdní galaxií.", duration:"5h 30m"},
+{title:"Konec civilizace (2018)", author:"Aldous Huxley", genres:["Sci-fi & Fantasy","Klasika"], rating:90, desc:"Klasická antiutopie (Konec civilizace = Brave New World) o dokonale zorganizované společnosti, kde štěstí nahradilo svobodu.", duration:"7h"},
+{title:"Mrazík s pendrekem v ruce", author:"Alexandr Mitrofanov", genres:["Literatura faktu"], rating:78, desc:"Publicistický pohled rusky mluvícího novináře na současné Rusko a metody, jimiž Kreml udržuje moc.", duration:"7h"},
+{title:"Piko", author:"Apolena Rychlíková, Pavel Šplíchal", genres:["Literatura faktu"], rating:84, desc:"Reportážní kniha inspirovaná stejnojmenným seriálem, mapující fenomén pervitinu na českém maloměstě.", duration:"6h 30m"},
+{title:"Sherlock Holmes", author:"Arthur Conan Doyle", genres:["Krimi & Thriller","Klasika"], rating:94, desc:"Klasické detektivní příběhy o geniálním londýnském detektivovi a jeho věrném příteli doktoru Watsonovi.", duration:"8h"},
+{title:"Babička pozdravuje a omlouvá se", author:"Fredrik Backman", genres:["Severská literatura","Beletrie"], rating:90, desc:"Dojemný a vtipný příběh sedmileté holčičky a její neobyčejné babičky, plný pohádek, ztráty a loučení.", duration:"9h"},
+{title:"Muž jménem Ove", author:"Fredrik Backman", genres:["Severská literatura","Humor"], rating:93, desc:"Příběh nerudného vdovce Oveho, jehož pevná pravidla postupně boří noví sousedé a jedna toulavá kočka.", duration:"8h 30m"},
+{title:"Úzkosti a jejich lidé", author:"Fredrik Backman", genres:["Severská literatura","Humor"], rating:88, desc:"Skupina rukojmích při nepovedeném přepadení bytu postupně odhaluje, jak spolu jejich zdánlivě obyčejné životy souvisí.", duration:"10h"},
+{title:"Poštovní úřad", author:"Charles Bukowski", genres:["Beletrie","Klasika"], rating:83, desc:"Autobiograficky laděný román o letech stráveních na poště, alkoholu, sázkách na koně a životě na hraně.", duration:"5h"},
+{title:"Všechny řitě světa i ta má", author:"Charles Bukowski", genres:["Beletrie"], rating:81, desc:"Výbor Bukowského syrové, drsně ironické poezie o alkoholu, ženách a životě na okraji společnosti.", duration:"3h"},
+{title:"Mládí v hajzlu 1", author:"C. D. Payne", genres:["Humor"], rating:83, desc:"Deníkové zápisky teenagera Nicka Twispa, který se za každou cenu snaží zbavit panictví a získat srdce vysněné dívky.", duration:"9h"},
+{title:"Mládí v hajzlu 2", author:"C. D. Payne", genres:["Humor"], rating:84, desc:"Pokračování bláznivých patálií Nicka Twispa a jeho alter ega Françoise, tentokrát ještě o stupeň divočejší.", duration:"9h"},
+{title:"Mládí v hajzlu 3", author:"C. D. Payne", genres:["Humor"], rating:83, desc:"Třetí díl deníků nešťastně zamilovaného Nicka, který se snaží uniknout policii, rodičům i vlastní smůle.", duration:"9h"},
+{title:"Mládí v hajzlu: Mladík v okovech", author:"C. D. Payne", genres:["Humor"], rating:84, desc:"Nick Twisp v dalších eskapádách bojuje s láskou, rodinou i zákonem — se stejnou dávkou drzého humoru.", duration:"9h"},
+{title:"Klub rváčů", author:"Chuck Palahniuk", genres:["Beletrie","Krimi & Thriller"], rating:89, desc:"Kultovní román o nespokojeném úředníkovi, jeho záhadném příteli Tylerovi a podzemních klubech, které se vymknou kontrole.", duration:"6h"},
+{title:"Jak získávat přátele a působit na lidi", author:"Dale Carnegie", genres:["Seberozvoj"], rating:87, desc:"Klasická příručka mezilidské komunikace — praktické rady, jak si získat sympatie a jednat s lidmi.", duration:"9h"},
+{title:"Jak nevyloupit banku", author:"Donald E. Westlake", genres:["Humor","Krimi & Thriller"], rating:85, desc:"Komická krimi zápletka o partě nešikovných zlodějů, jimž se plán vždy nějak pokazí.", duration:"8h"},
+{title:"Klapzubova jedenáctka", author:"Eduard Bass", genres:["Klasika"], rating:90, desc:"Oblíbený český příběh o jedenácti bratrech, kteří se z vesnice vypracují na slavný fotbalový tým.", duration:"4h 30m"},
+{title:"Přestaňte řešit hovna (2022)", author:"Gary John Bishop", genres:["Seberozvoj"], rating:79, desc:"Přímočará, nekompromisní motivační kniha bořící výmluvy a vybízející k okamžité akci.", duration:"3h 30m"},
+{title:"Muž z chatrče", author:"Martin Goffa", genres:["Krimi & Thriller"], rating:82, desc:"Temný thriller z uzavřené komunity, v jejímž středu se skrývá dávné, pečlivě střežené tajemství.", duration:"9h"},
+{title:"Harry Potter a Kámen mudrců", author:"J. K. Rowling", genres:["Sci-fi & Fantasy"], rating:96, desc:"První díl slavné ságy — jedenáctiletý Harry se dozví, že je čaroděj, a nastupuje do Bradavic.", duration:"9h 45m"},
+{title:"Harry Potter a Tajemná komnata (P. Zedníček)", author:"J. K. Rowling", genres:["Sci-fi & Fantasy"], rating:94, desc:"Harryho druhý rok v Bradavicích provází záhadné útoky a legenda o Tajemné komnatě.", duration:"10h 45m"},
+{title:"Harry Potter a Vězeň z Azkabanu", author:"J. K. Rowling", genres:["Sci-fi & Fantasy"], rating:96, desc:"Z vězení Azkaban uprchne nebezpečný Sirius Black a Harry se dozvídá víc o vlastní minulosti.", duration:"13h 30m"},
+{title:"Harry Potter a Ohnivý pohár", author:"J. K. Rowling", genres:["Sci-fi & Fantasy"], rating:95, desc:"Bradavice hostí Turnaj tří kouzelníků a Harry se proti své vůli stává jeho čtvrtým účastníkem.", duration:"24h"},
+{title:"Harry Potter a Fénixův řád", author:"J. K. Rowling", genres:["Sci-fi & Fantasy"], rating:94, desc:"Voldemort se vrací a Harry zakládá tajný odbojový kroužek, zatímco ministerstvo kouzel vše popírá.", duration:"32h"},
+{title:"Harry Potter a Princ dvojí krve", author:"J. K. Rowling", genres:["Sci-fi & Fantasy"], rating:95, desc:"Harry nahlíží do Voldemortovy minulosti a připravuje se na nevyhnutelný závěrečný střet.", duration:"21h"},
+{title:"Harry Potter a Relikvie smrti", author:"J. K. Rowling", genres:["Sci-fi & Fantasy"], rating:96, desc:"Závěrečný díl ságy — lov na viteály a finální bitva o osud kouzelnického světa.", duration:"25h"},
+{title:"Malý pražský erotikon (2024)", author:"Patrik Hartl", genres:["Humor","Beletrie"], rating:81, desc:"Vtipné a štiplavé pražské historky o lásce, vztazích a maloměstských trapasech velkoměsta.", duration:"7h"},
+{title:"Přípitek s vrahem", author:"I. M. Jedlička", genres:["Paměti a životopisy"], rating:77, desc:"Vzpomínkové vyprávění protkané pozoruhodnými životními osudy a nečekanými setkáními.", duration:"6h"},
+{title:"Hrdý budžes", author:"Irena Dousková", genres:["Beletrie","Humor"], rating:89, desc:"Vtipný i dojemný pohled na normalizační Československo očima malé holčičky Helenky.", duration:"7h"},
+{title:"Jak prodávat z očí do očí", author:"Ivo Toman", genres:["Seberozvoj"], rating:82, desc:"Praktický průvodce osobním prodejem a obchodním jednáním od zkušeného českého lektora.", duration:"6h"},
+{title:"Motivace zvenčí je jako smrad", author:"Ivo Toman", genres:["Seberozvoj"], rating:80, desc:"Přímočará kniha o vnitřní motivaci a o tom, proč vnější pobídky dlouhodobě nefungují.", duration:"4h"},
+{title:"Tulák po hvězdách", author:"Jack London", genres:["Klasika"], rating:89, desc:"Příběh vězně, který se v samovazbě naučí unikat do vzpomínek na svá předchozí životy.", duration:"7h"},
+{title:"Atomové návyky", author:"James Clear", genres:["Seberozvoj"], rating:91, desc:"Populární příručka, jak pomocí malých každodenních návyků dosáhnout velkých životních změn.", duration:"9h 30m"},
+{title:"Pozitivní leader", author:"Jan Mühlfeit, Melina Costi", genres:["Seberozvoj"], rating:83, desc:"Bývalý šéf Microsoftu pro Evropu radí, jak vést sebe i druhé skrze silné stránky, ne slabiny.", duration:"7h"},
+{title:"Třešně v rumu (2023)", author:"Michaela Janečková", genres:["Beletrie"], rating:85, desc:"Rodinný román protkaný osudy několika generací žen, láskou i válečnými zvraty.", duration:"10h"},
+{title:"Největší záhady zločinu (2024)", author:"Jaroslav V. Mareš", genres:["Literatura faktu","Krimi & Thriller"], rating:76, desc:"Rekonstrukce známých neobjasněných zločinů a záhad československé kriminalistiky.", duration:"8h"},
+{title:"Musíme si promluvit o Putinovi", author:"Mark Galeotti", genres:["Literatura faktu"], rating:85, desc:"Britský rusista rozebírá myšlení, metody a logiku moci Vladimira Putina a jeho okolí.", duration:"7h 30m"},
+{title:"Hovory k sobě (Kompletní audiokniha)", author:"Markus Aurelius Antonius", genres:["Klasika"], rating:93, desc:"Osobní deníkové zápisky římského císaře a stoického filozofa o ctnosti, smrti a sebeovládání.", duration:"4h"},
+{title:"Sekta", author:"Martin Goffa", genres:["Krimi & Thriller"], rating:84, desc:"Napínavý thriller o nebezpečné sektě a lidech, kteří se z jejího sevření snaží uniknout.", duration:"9h"},
+{title:"Hory zpívají", author:"Nguyen Phan Que Mai", genres:["Beletrie"], rating:89, desc:"Rodinná sága odehrávající se na pozadí vietnamské historie 20. století, plná ztrát i naděje.", duration:"11h"},
+{title:"Mezi dvěma Kimy", author:"Nina Špitálníková", genres:["Literatura faktu"], rating:85, desc:"Osobní svědectví a reportáže o životě v izolované Severní Koreji mezi vůdci z rodu Kimů.", duration:"6h"},
+{title:"Svědectví o životě v KLDR 2", author:"Nina Špitálníková", genres:["Literatura faktu"], rating:83, desc:"Pokračování reportáží ze Severní Koreje — další výpovědi lidí, kteří zemi zažili zevnitř.", duration:"6h"},
+{title:"Farma zvířat (2021)", author:"George Orwell", genres:["Klasika"], rating:94, desc:"Alegorická satira o revoluci na statku, která se postupně zvrhne v novou tyranii.", duration:"3h"},
+{title:"Jak jsem vyhrál válku", author:"Patrick Ryan", genres:["Humor"], rating:80, desc:"Komická historka britského vojáka, jehož válečné 'hrdinské' činy jsou spíš sérií trapasů.", duration:"6h"},
+{title:"Z deníku ajťáka", author:"Lukáš Pavlásek", genres:["Humor"], rating:81, desc:"Vtipné a sarkastické postřehy z prostředí českého IT světa a jeho podivínů.", duration:"5h"},
+{title:"Máslem dolů", author:"Petr Šabach", genres:["Humor","Beletrie"], rating:87, desc:"Šabachovy typické historky ze života s jemným, laskavým humorem a nostalgií po dětství.", duration:"6h"},
+{title:"Rothschildova flaška", author:"Petr Šabach", genres:["Humor","Beletrie"], rating:85, desc:"Další Šabachova sbírka historek plných pábení, přátelství a mírné melancholie.", duration:"6h"},
+{title:"Muž z Brna", author:"Petra Klabouchová", genres:["Krimi & Thriller"], rating:78, desc:"Napínavý příběh inspirovaný skutečnými událostmi z brněnského podsvětí.", duration:"8h"},
+{title:"Úžasná Zeměplocha 02 – Lehké fantastično", author:"Terry Pratchett", genres:["Sci-fi & Fantasy","Humor"], rating:91, desc:"Parodická fantasy odehrávající se na ploché Zeměploše plné čarodějů a absurdního humoru.", duration:"9h"},
+{title:"Úžasná Zeměplocha 01 – Barva kouzel", author:"Terry Pratchett", genres:["Sci-fi & Fantasy","Humor"], rating:89, desc:"Úvodní díl slavné série — neschopný kouzelník Mrakoplaš provází turistu Dvoukvítka Zeměplochou.", duration:"7h 30m"},
+{title:"Čaroprávnost 3", author:"Terry Pratchett", genres:["Sci-fi & Fantasy","Humor"], rating:92, desc:"Osmý syn osmého syna se stává čarodějkou v přísně mužském řádu — a rozpoutá pořádný zmatek.", duration:"8h"},
+{title:"Umění vyjednat cokoliv", author:"Radim Pařík", genres:["Seberozvoj"], rating:84, desc:"Praktický průvodce vyjednáváním v byznysu i osobním životě od českého vyjednávacího experta.", duration:"6h"},
+{title:"Doktor v domě", author:"Richard Gordon", genres:["Humor","Klasika"], rating:86, desc:"Klasická britská komedie ze života mladých lékařů a jejich neortodoxních zážitků z nemocnice.", duration:"7h"},
+{title:"Lepší než život", author:"Rob Grant", genres:["Sci-fi & Fantasy","Humor"], rating:87, desc:"Humorná vesmírná sci-fi z univerza Červeného trpaslíka, plná absurdních vesmírných situací.", duration:"9h"},
+{title:"Červený trpaslík – Pozpátku", author:"Rob Grant, Doug Naylor", genres:["Sci-fi & Fantasy","Humor"], rating:88, desc:"Další humorná epizoda posádky Červeného trpaslíka, tentokrát ve světě obráceného času.", duration:"9h"},
+{title:"Červený trpaslík I. – Nekonečno vítá ohleduplné řidiče", author:"Rob Grant, Doug Naylor", genres:["Sci-fi & Fantasy","Humor"], rating:89, desc:"Úvod do kultovní britské vesmírné komedie o poslední žijící lidské posádce těžební lodi.", duration:"9h"},
+{title:"Pan Kaplan má stále třídu rád", author:"Leo Rosten", genres:["Humor","Klasika"], rating:93, desc:"Milovaná komedie o večerním kurzu angličtiny pro přistěhovalce a nezapomenutelném panu Kaplanovi.", duration:"9h"},
+{title:"Grandhotel", author:"Jaroslav Rudiš", genres:["Beletrie"], rating:82, desc:"Příběh výtahaře a amatérského meteorologa z liberecké hory, hledajícího lásku a smysl života.", duration:"7h 30m"},
+{title:"Stručné odpovědi na velké otázky", author:"Stephen Hawking", genres:["Literatura faktu"], rating:91, desc:"Hawkingovy poslední úvahy nad zásadními otázkami vesmíru, Boha a budoucnosti lidstva.", duration:"4h 30m"},
+{title:"Skoro všechno (2021)", author:"Zdeněk Svěrák", genres:["Paměti a životopisy"], rating:92, desc:"Vzpomínková kniha oblíbeného scenáristy a herce plná historek z jeho života a tvorby.", duration:"8h"},
+{title:"Šimek & Grossmann", author:"Šimek & Grossmann", genres:["Humor"], rating:90, desc:"Legendární scénky a historky slavné komické dvojice českého divadla.", duration:"3h"},
+{title:"Čtyřhodinový pracovní týden (2015)", author:"Timothy Ferriss", genres:["Seberozvoj"], rating:80, desc:"Návod, jak zefektivnit práci, zbavit se zbytečností a získat víc času i svobody.", duration:"13h"},
+{title:"13! Třináct lehce bizarních příběhů", author:"Pavel Tomeš", genres:["Humor"], rating:83, desc:"Sbírka neobvyklých, místy černě humorných příběhů ze skutečného života.", duration:"5h 20m"},
+{title:"Cukrový Kreml", author:"Vladimir Sorokin", genres:["Beletrie","Sci-fi & Fantasy"], rating:78, desc:"Groteskní a znepokojivá vize budoucího Ruska, které se vrátilo k carské monarchii a brutálním praktikám.", duration:"6h"},
+{title:"Všechny cesty vedou do Santiaga (2024)", author:"Ladislav Zibura", genres:["Cestopisy","Humor"], rating:92, desc:"Zibura znovu putuje do Santiaga de Compostela — s humorem, nadhledem a příběhy poutníků z celého světa.", duration:"9h"},
+{title:"40 dní pěšky do Jeruzaléma", author:"Ladislav Zibura", genres:["Cestopisy","Humor"], rating:86, desc:"Mladý student projde bez mapy 1400 km napříč Tureckem a Izraelem až ke Zdi nářků.", duration:"8h"},
+{title:"Pěšky mezi budhisty a komunisty", author:"Ladislav Zibura", genres:["Cestopisy","Humor"], rating:86, desc:"Zibura zdolává Himálaj a putuje údolími čínských a nepálských řek, opět s vtipem sobě vlastním.", duration:"8h"},
+{title:"Prázdniny v Česku", author:"Ladislav Zibura", genres:["Cestopisy","Humor"], rating:90, desc:"Dvouměsíční jízda po českých luzích a hájích — méně známá místa vlasti očima oblíbeného cestovatele.", duration:"8h"},
+{title:"Už nikdy pěšky po Arménii a Gruzii", author:"Ladislav Zibura", genres:["Cestopisy","Humor"], rating:86, desc:"Poutnická výprava Kavkazem plná svérázných řidičů, hor a neuvěřitelných setkání s místními.", duration:"8h"},
+{title:"Český ráj", author:"Jaroslav Rudiš", genres:["Beletrie"], rating:83, desc:"Román z pohraničí, plný osobitých postav a typicky rudišovské melancholie i humoru.", duration:"7h"},
+{title:"Sudetský dům (2022)", author:"Štěpán Javůrek", genres:["Literatura faktu"], rating:86, desc:"Vyprávění o osudu jednoho domu a jeho obyvatel v pohnutých dějinách Sudet po roce 1938.", duration:"7h"},
+{title:"Zločin, jak ho pamatuji", author:"Josef Klíma", genres:["Literatura faktu","Krimi & Thriller"], rating:85, desc:"Zkušený kriminální reportér vzpomíná na nejzajímavější a nejděsivější případy své kariéry.", duration:"8h"},
+{title:"Moje případy z 1. oddělení", author:"Josef Mareš", genres:["Literatura faktu","Krimi & Thriller"], rating:83, desc:"Vzpomínky bývalého kriminalisty z oddělení vražd na skutečné případy z jeho kariéry.", duration:"7h"},
+{title:"Záhadné bodnutí (ČRo)", author:"Josef Mareš", genres:["Literatura faktu","Krimi & Thriller"], rating:80, desc:"Rozhlasová true crime story o záhadném útoku a pátrání po pachateli.", duration:"2h"},
+{title:"Válka s mloky", author:"Karel Čapek", genres:["Klasika","Sci-fi & Fantasy"], rating:93, desc:"Kultovní satirický román o objevení inteligentních mloků a jejich postupném ovládnutí lidské civilizace.", duration:"9h"},
+{title:"Best Of KKRD", author:"KKRD Boys", genres:["Humor"], rating:85, desc:"Historky ze života brněnských hospod a nevěstinců, vyprávěné hantecem a místním žargonem.", duration:"2h"},
+{title:"Bulšit", author:"František Koukolík", genres:["Literatura faktu"], rating:82, desc:"Přední český neurovědec rozebírá mechanismy klamání, manipulace a nesmyslných tvrzení ve veřejném prostoru.", duration:"7h"},
+{title:"Putování aneb Cesta z království českého", author:"Kryštof Harant", genres:["Klasika","Cestopisy"], rating:88, desc:"Renesanční cestopis českého šlechtice z cesty do Egypta a Svaté země, psaný na sklonku 16. století.", duration:"10h"},
+{title:"Putinovi agenti", author:"Ondřej Kundra", genres:["Literatura faktu"], rating:87, desc:"Investigativní kniha o ruských agentech a jejich vlivu ve střední Evropě.", duration:"8h"},
+{title:"Povídky na tělo", author:"M. Formanová", genres:["Beletrie"], rating:80, desc:"Sbírka povídek s tělesnými a intimními tématy ze současného života.", duration:"5h"},
+{title:"Myšlenky za volantem (2020)", author:"Marek Eben", genres:["Paměti a životopisy","Beletrie"], rating:88, desc:"Osobní úvahy oblíbeného moderátora, zapsané během cest autem — laskavé i vtipné postřehy o životě.", duration:"6h"},
+{title:"Panoptikum hříšných lidí (2013)", author:"Jiří Marek", genres:["Literatura faktu","Krimi & Thriller"], rating:84, desc:"Sbírka skutečných kriminálních příběhů v podání předních českých herců (Javorský, Somr, Práger, Topfer).", duration:"5h"},
+];
+
+const grid = document.getElementById('grid');
+const genrePillsEl = document.getElementById('genrePills');
+const resultLine = document.getElementById('resultLine');
+const emptyState = document.getElementById('emptyState');
+const searchInput = document.getElementById('search');
+const sortSelect = document.getElementById('sort');
+
+let activeGenres = new Set();
+
+// Build genre pill list with counts
+const genreCounts = {};
+books.forEach(b => b.genres.forEach(g => genreCounts[g] = (genreCounts[g]||0)+1));
+const allGenres = Object.keys(genreCounts).sort((a,b)=>genreCounts[b]-genreCounts[a]);
+
+function renderPills(){
+  genrePillsEl.innerHTML = '';
+  const allPill = document.createElement('div');
+  allPill.className = 'pill' + (activeGenres.size===0 ? ' active' : '');
+  allPill.textContent = 'Vše';
+  allPill.onclick = () => { activeGenres.clear(); renderPills(); renderGrid(); };
+  genrePillsEl.appendChild(allPill);
+
+  allGenres.forEach(g => {
+    const pill = document.createElement('div');
+    pill.className = 'pill' + (activeGenres.has(g) ? ' active' : '');
+    pill.innerHTML = g + ` <span class="count">${genreCounts[g]}</span>`;
+    pill.onclick = () => {
+      if(activeGenres.has(g)) activeGenres.delete(g); else activeGenres.add(g);
+      renderPills(); renderGrid();
+    };
+    genrePillsEl.appendChild(pill);
+  });
+}
+
+function cardHTML(b, idx){
+  const mainGenre = b.genres[0];
+  const color = GENRE_COLORS[mainGenre] || '#6B6155';
+  const tags = b.genres.map(g => `<span class="tag">${g}</span>`).join('');
+  const dbQuery = encodeURIComponent(`site:databazeknih.cz ${b.title} ${b.author}`);
+  const dbUrl = `https://www.google.com/search?q=${dbQuery}`;
+  return `
+  <div class="card">
+    <div class="genre-tab" style="background:${color}">${mainGenre}</div>
+    <div class="stamp">${b.rating}<span>%</span></div>
+    <div class="cover-row">
+      <div class="cover" id="cover-${idx}" style="background:${color}"></div>
+      <div class="cover-text">
+        <h3>${b.title}</h3>
+        <div class="author">${b.author} · <span class="duration">~${b.duration}</span></div>
+        <div class="isbn" id="isbn-${idx}"></div>
+      </div>
+    </div>
+    <p class="desc">${b.desc}</p>
+    <div class="tags">${tags}</div>
+    <a class="db-link" href="${dbUrl}" target="_blank" rel="noopener">Databáze knih ↗</a>
+  </div>`;
+}
+
+function renderGrid(){
+  const q = searchInput.value.trim().toLowerCase();
+  let list = books.filter(b => {
+    const matchesSearch = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    const matchesGenre = activeGenres.size===0 || b.genres.some(g => activeGenres.has(g));
+    return matchesSearch && matchesGenre;
+  });
+
+  switch(sortSelect.value){
+    case 'rating-desc': list.sort((a,b)=>b.rating-a.rating); break;
+    case 'rating-asc': list.sort((a,b)=>a.rating-b.rating); break;
+    case 'title-asc': list.sort((a,b)=>a.title.localeCompare(b.title,'cs')); break;
+    case 'author-asc': list.sort((a,b)=>a.author.localeCompare(b.author,'cs')); break;
+    case 'random':
+      for(let i = list.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      break;
+  }
+
+  resultLine.textContent = `${list.length} z ${books.length} audioknih`;
+  currentList = list;
+  grid.innerHTML = list.map((b, idx) => cardHTML(b, idx)).join('');
+  emptyState.style.display = list.length ? 'none' : 'block';
+  loadBookMeta();
+}
+
+// --- Cover + ISBN via Google Books API ---
+// Works once the page is served over http(s) — browsers block this kind of
+// cross-origin request when the page is opened directly as a local file (file://).
+let currentList = [];
+const metaCache = {};
+
+async function fetchMeta(book){
+  const key = book.title + '|' + book.author;
+  if(metaCache[key] !== undefined) return metaCache[key];
+  try{
+    const shortAuthor = book.author.split(',')[0].split(' a ')[0].split('&')[0].trim();
+    const q = encodeURIComponent(`${book.title} ${shortAuthor}`);
+    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=1`);
+    const data = await res.json();
+    const info = data.items && data.items[0] && data.items[0].volumeInfo;
+    const thumb = info && info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail);
+    const ids = (info && info.industryIdentifiers) || [];
+    const isbn13 = ids.find(i => i.type === 'ISBN_13');
+    const isbn10 = ids.find(i => i.type === 'ISBN_10');
+    const result = {
+      cover: thumb ? thumb.replace('http://','https://') : null,
+      isbn: (isbn13 || isbn10) ? (isbn13 || isbn10).identifier : null
+    };
+    metaCache[key] = result;
+    return result;
+  }catch(e){
+    metaCache[key] = { cover:null, isbn:null };
+    return metaCache[key];
+  }
+}
+
+async function loadBookMeta(){
+  const CONCURRENCY = 5;
+  let i = 0;
+  async function worker(){
+    while(i < currentList.length){
+      const idx = i++;
+      const book = currentList[idx];
+      const meta = await fetchMeta(book);
+      const coverEl = document.getElementById(`cover-${idx}`);
+      const isbnEl = document.getElementById(`isbn-${idx}`);
+      if(coverEl && meta.cover) coverEl.innerHTML = `<img src="${meta.cover}" alt="" loading="lazy">`;
+      if(isbnEl && meta.isbn) isbnEl.textContent = `ISBN ${meta.isbn}`;
+    }
+  }
+  await Promise.all(Array.from({length:CONCURRENCY}, worker));
+}
+
+searchInput.addEventListener('input', renderGrid);
+sortSelect.addEventListener('change', renderGrid);
+
+renderPills();
+renderGrid();
+</script>
+</body>
+</html>
